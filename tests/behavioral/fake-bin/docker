@@ -28,6 +28,15 @@ if [[ $operation == "ps" ]]; then
     B)
       printf '%s\n' '{"ID":"fresh-b","Names":"context-b","Image":"fixture:latest","State":"running","Status":"Up","Ports":""}'
       ;;
+    recover)
+      state_file="${0%/*}/recover-failed"
+      if [[ ! -f "$state_file" ]]; then
+        printf '1\n' > "$state_file"
+        printf '%s\n' 'Cannot connect to the Docker daemon. Is the docker daemon running?' >&2
+        exit 1
+      fi
+      printf '%s\n' '{"ID":"rec1","Names":"recovered","Image":"fixture:latest","State":"running","Status":"Up","Ports":""}'
+      ;;
     *)
       printf 'unexpected fixture context: %s\n' "$context" >&2
       exit 64

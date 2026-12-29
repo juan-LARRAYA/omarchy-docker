@@ -28,7 +28,8 @@ ShellRoot {
     onLoaded: {
       item.settings = { dockerContext: root.testCase === "timeout" ? "hang" :
         (root.testCase === "failed-to-start" ? "disappear" :
-        (root.testCase === "action-context-switch" ? "A" : "stderr")) }
+        (root.testCase === "action-context-switch" ? "A" :
+        (root.testCase === "poll-recovery" ? "recover" : "stderr"))) }
       item.refresh()
     }
   }
@@ -80,6 +81,20 @@ ShellRoot {
           if (!root.check(service.lastError === "", "stale context A error survived: " + service.lastError)) return
           if (!root.check(service.lastErrorKind === "", "stale context A error kind survived")) return
           if (!root.check(service.accessible, "context B refresh did not become accessible")) return
+          root.finish(true, "")
+        }
+      } else if (root.testCase === "poll-recovery") {
+        if (root.stage === 0 && service.installationChecked && !service.refreshing) {
+          if (!root.check(!service.accessible, "initial daemon failure remained accessible")) return
+          if (!root.check(service.lastErrorKind === "connection",
+                          "unexpected initial error kind: " + service.lastErrorKind)) return
+          root.stage = 1
+          service.refresh(true)
+        } else if (root.stage === 1 && !service.refreshing) {
+          if (!root.check(service.accessible && service.containers.length === 1,
+                          "recovery poll did not load containers")) return
+          if (!root.check(service.lastError === "", "stale daemon error survived recovery poll: " + service.lastError)) return
+          if (!root.check(service.lastErrorKind === "", "stale error kind survived recovery poll: " + service.lastErrorKind)) return
           root.finish(true, "")
         }
       }
