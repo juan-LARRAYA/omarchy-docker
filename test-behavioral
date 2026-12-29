@@ -44,7 +44,7 @@ run_case() {
   fi
 }
 
-for case_name in collector-order failed-to-start timeout which-timeout action-context-switch; do
+for case_name in collector-order failed-to-start timeout which-timeout action-context-switch poll-recovery; do
   run_case "$case_name"
 done
 

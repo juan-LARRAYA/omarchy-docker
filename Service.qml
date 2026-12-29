@@ -102,7 +102,7 @@ Item {
       if (parsed.ok) {
         accessible = true
         containers = parsed.containers
-        if (!_listPreserveActionError) {
+        if (!_listPreserveActionError || lastErrorKind !== "action") {
           lastError = ""
           lastErrorKind = ""
         }
